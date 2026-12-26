@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/user-attachments/assets/9cd91371-a9b7-422e-9cd2-4621cf5996c7"><img src="./media/film.jpg" width="100%" alt="Watch the RecallPin film · 观看 24 秒宣传短片"></a><br>
-  <sub><a href="https://github.com/user-attachments/assets/9cd91371-a9b7-422e-9cd2-4621cf5996c7">Watch the film · 观看短片</a> &nbsp; / &nbsp; <a href="https://github.com/Yindfeng/RecallPin/releases/download/v0.2.2/RecallPin-Film-1080p60.mp4">1080p60 ↓</a> &nbsp; / &nbsp; 00:24 &nbsp; / &nbsp; Sound on · 建议开启声音 &nbsp; / &nbsp; Synthetic conversations · 合成对话</sub>
+  <a href="https://github.com/Yindfeng/RecallPin/releases/tag/v0.2.2#user-content-film"><img src="./media/film.jpg" width="100%" alt="Watch the RecallPin film · 观看 24 秒宣传短片"></a><br>
+  <sub><a href="https://github.com/Yindfeng/RecallPin/releases/tag/v0.2.2#user-content-film">Watch the film · 观看短片</a> &nbsp; / &nbsp; <a href="https://github.com/Yindfeng/RecallPin/releases/download/v0.2.2/RecallPin-Film-1080p60.mp4">1080p60 ↓</a> &nbsp; / &nbsp; 00:24 &nbsp; / &nbsp; Sound on · 建议开启声音 &nbsp; / &nbsp; Synthetic conversations · 合成对话</sub>
 </p>
 
 ## Find a conversation · 找回一段对话
