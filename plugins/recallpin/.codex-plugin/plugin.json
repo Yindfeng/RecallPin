@@ -1,0 +1,13 @@
+{
+  "name": "recallpin",
+  "version": "0.2.2",
+  "description": "在本机查找以前的 Codex 对话",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "RecallPin",
+    "capabilities": ["Interactive", "Read"],
+    "shortDescription": "在本机搜索 Codex 对话",
+    "longDescription": "按记得的几个字、项目或日期找回原对话。搜索在本机完成。",
+    "category": "Productivity"
+  }
+}

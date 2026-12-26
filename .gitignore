@@ -1,0 +1,13 @@
+.lab/
+.local/
+data/
+dist/
+*.sqlite*
+*.db*
+*.log
+*.jsonl*
+*.pyc
+__pycache__/
+*.zip
+*.tmp
+.env*

@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="270" height="48" viewBox="0 0 270 48" role="img" aria-label="Download for Windows">
+<defs><linearGradient id="a" x2="1" y2=".4"><stop stop-color="#1365ed"/><stop offset="1" stop-color="#523bf2"/></linearGradient></defs><rect x=".5" y=".5" width="269" height="47" rx="12" fill="url(#a)"/>
+<g fill="#fff"><path d="M20 15h8v8h-8zm10 0h8v8h-8zM20 25h8v8h-8zm10 0h8v8h-8z"/><text x="52" y="29.5" font-family="Arial, sans-serif" font-size="15.5" font-weight="bold">Download for Windows</text></g><path d="M246 18v11m-5-5 5 5 5-5" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>

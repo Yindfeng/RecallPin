@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RecallPin</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --muted: var(--color-text-secondary, light-dark(#6b6b70, #aaaab0));
+  --line: var(--color-border-secondary, light-dark(#dedee1, #444448));
+  --selected: light-dark(#f1f2f4, #303034);
+  --hover: light-dark(#f8f8f9, #28282c);
+  background: var(--color-background-primary, light-dark(#fff, #1e1e20));
+  color: var(--color-text-primary, light-dark(#202124, #f1f1f2));
+  font: 14px/1.5 var(--font-sans, "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", sans-serif);
+}
+:root[data-theme=dark] { color-scheme: dark }
+:root[data-theme=light] { color-scheme: light }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, p { margin: 0 }
+main {
+  margin: auto; max-width: 700px; max-height: 100dvh;
+  display: flex; flex-direction: column;
+}
+svg {
+  flex: none; width: 1.2em; height: 1.2em; fill: none; stroke: currentColor;
+  stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+}
+.field {
+  display: flex; align-items: center; gap: 9px; flex: none;
+  margin: 12px; padding: 0 8px 0 13px; min-height: 42px;
+  border: 1px solid var(--line); border-radius: 13px; color: var(--muted);
+}
+.field:focus-within {
+  border-color: light-dark(#a9a9ae, #67676d);
+  box-shadow: 0 0 0 3px light-dark(#18181b08, #ffffff0a);
+}
+input {
+  flex: 1; min-width: 0; padding: 9px 0; background: none;
+  border: 0; outline: none; color: var(--color-text-primary, light-dark(#202124, #f1f1f2));
+  font: inherit; font-size: 15px;
+}
+input::placeholder { color: var(--muted) }
+button {
+  display: grid; place-items: center; width: 26px; height: 26px;
+  color: inherit; border: none; border-radius: 50%; background: none; cursor: pointer;
+}
+button:hover { background: var(--selected) }
+#status { margin: 12px 16px 20px; text-align: center; color: var(--muted); font-size: 13px }
+#status:empty { display: none }
+#results { margin: 0 8px 8px; overflow-y: auto; overscroll-behavior: contain }
+.row { padding: 10px 12px; border-radius: 11px; cursor: pointer }
+.row:hover { background: var(--hover) }
+.row[aria-selected=true] { background: var(--selected) }
+.title, .project { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.title { font-weight: 600 }
+.meta {
+  display: flex; align-items: center; gap: 5px; margin-top: 2px;
+  font-size: 12px; color: var(--muted);
+}
+.meta svg { width: 14px; height: 14px }
+time { flex: none; font-variant-numeric: tabular-nums }
+.project + time::before { content: "·"; margin: 0 6px 0 1px }
+.snippet {
+  margin-top: 5px; font-size: 13px; line-height: 1.55;
+  color: light-dark(#48484e, #c9c9cf); overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+mark { color: inherit; background: light-dark(#ffe6a3, #6b501c); border-radius: 3px }
+@media (max-width: 340px) {
+  .field { margin: 9px }
+  #results { margin: 0 5px 5px }
+  .row { padding: 9px }
+}
+@media (forced-colors: active) {
+  .field:focus-within, .row[aria-selected=true] { outline: 2px solid Highlight; outline-offset: -2px }
+  mark { text-decoration: underline }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="field">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+    <input id="query" autofocus role="combobox" aria-label="搜索历史对话" placeholder="搜索历史对话…"
+           aria-controls="results" aria-expanded="false" aria-autocomplete="list" autocomplete="off"
+           autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="200">
+    <button id="clear" type="button" aria-label="清空搜索" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <p id="status" role="status"></p>
+  <div id="results" role="listbox" aria-label="搜索结果" hidden></div>
+</main>
+<template id="folder">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
+</template>
+<template id="archive">
+  <svg viewBox="0 0 24 24" role="img" aria-label="已归档"><title>已归档</title><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8m-9 5h4"/></svg>
+</template>
+<!-- BRIDGE -->
+<script>
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const input = byId('query'), list = byId('results'), status = byId('status'), clear = byId('clear');
+  let revision = 0, timer, rows = [], selected = -1, composing = false, opening = false;
+
+  function renderRow(item, index) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.id = 'option-' + index;
+    row.setAttribute('role', 'option');
+    row.setAttribute('aria-selected', 'false');
+    const terms = [...new Set(item.highlights || [])].filter(Boolean)
+      .sort((a, b) => b.length - a.length).map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    const pattern = terms.length ? new RegExp(terms.join('|'), 'giu') : null;
+    function text(className, value, tag = 'div') {
+      const node = document.createElement(tag);
+      node.className = className;
+      let offset = 0;
+      if (pattern) for (const match of value.matchAll(pattern)) {
+        const mark = document.createElement('mark');
+        mark.textContent = match[0];
+        node.append(value.slice(offset, match.index), mark);
+        offset = match.index + match[0].length;
+      }
+      node.append(value.slice(offset));
+      return node;
+    }
+    const title = text('title', item.title || '未命名对话');
+    title.title = title.textContent;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    if (item.project) meta.append(byId('folder').content.cloneNode(true), text('project', item.project));
+    if (item.date) meta.append(text('date', item.date, 'time'));
+    if (item.archived) meta.append(byId('archive').content.cloneNode(true));
+    row.append(title, meta);
+    if (item.snippet) row.append(text('snippet', item.snippet));
+    row.addEventListener('click', () => { select(index); openSelected(); });
+    return row;
+  }
+
+  function select(index) {
+    list.children[selected]?.setAttribute('aria-selected', 'false');
+    selected = index;
+    const row = list.children[index];
+    if (!row) return input.removeAttribute('aria-activedescendant');
+    row.setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', row.id);
+    row.scrollIntoView({block: 'nearest'});
+  }
+  function show(results) {
+    const previous = rows[selected]?.id;
+    const nodes = results.map(renderRow);
+    list.replaceChildren(...nodes);
+    rows = results;
+    list.hidden = !rows.length;
+    input.setAttribute('aria-expanded', String(!list.hidden));
+    select(rows.length ? Math.max(0, rows.findIndex(row => row.id === previous)) : -1);
+  }
+  async function search(q, token) {
+    try {
+      const {results, busy} = await window.recallpin('search', {q});
+      if (token !== revision) return;
+      show(results || []);
+      status.textContent = rows.length ? '' : busy ? '正在更新索引…' : '没有找到相关对话';
+      if (busy) timer = setTimeout(() => search(q, token), 600);
+    } catch {
+      if (token !== revision) return;
+      show([]);
+      status.textContent = '暂时无法搜索，请稍后重试';
+    }
+  }
+  async function openSelected() {
+    if (opening || !rows[selected]) return;
+    opening = true;
+    const token = revision;
+    try {
+      const result = await window.recallpin('open', {id: rows[selected].id});
+      if (token !== revision) return;
+      if (result.demo) status.textContent = '示例对话，未跳转';
+      else if (!result.ok) throw new Error();
+      else reset();
+    } catch {
+      if (token === revision) status.textContent = '无法打开对话，请稍后重试';
+    } finally {
+      opening = false;
+    }
+  }
+  function update() {
+    const token = ++revision, q = input.value.trim();
+    clearTimeout(timer);
+    clear.hidden = !input.value;
+    status.textContent = '';
+    show([]);
+    if (q && !composing) timer = setTimeout(() => search(q, token), 75);
+  }
+  function reset() {
+    input.value = '';
+    composing = false;
+    update();
+  }
+  input.addEventListener('compositionstart', () => { composing = true; update(); });
+  input.addEventListener('compositionend', () => { composing = false; update(); });
+  input.addEventListener('input', update);
+  input.addEventListener('keydown', e => {
+    if (composing || e.isComposing || e.keyCode === 229 || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'Escape') reset();
+    else if (!rows.length) return;
+    else if (e.key === 'ArrowUp') select((selected + rows.length - 1) % rows.length);
+    else if (e.key === 'ArrowDown') select((selected + 1) % rows.length);
+    else if (e.key === 'Enter' && !e.repeat) openSelected();
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  });
+  list.addEventListener('mousedown', e => e.preventDefault());
+  clear.addEventListener('click', () => { reset(); input.focus(); });
+  window.addEventListener('pagehide', reset);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) reset();
+  });
+  window.recallpin('search',{q:''}).catch(()=>{});
+})();
+</script>
+</body>
+</html>
+

@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title"><title id="title">RecallPin</title>
+<defs><linearGradient id="p" x1=".12" y1=".05" x2=".92" y2=".93"><stop stop-color="#55efff"/><stop offset=".4" stop-color="#518dff"/><stop offset=".68" stop-color="#635ffa"/><stop offset="1" stop-color="#b777ff"/></linearGradient></defs>
+<g fill="none" stroke="url(#p)" stroke-width="15" stroke-linecap="round"><path d="M86 86l28 28M97 55a42 42 0 1 1-84 0 42 42 0 0 1 84 0Z"/></g><path fill="url(#p)" d="M42 14h26v48q0 4-3 2l-10-7-10 7q-3 2-3-2Z"/></svg>

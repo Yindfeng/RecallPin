@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "recallpin": {
+      "command": "python",
+      "args": ["-B", "-E", "-s", "./main.py"],
+      "cwd": "."
+    }
+  }
+}
